@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title><%= title %></title>
+
+  <!-- Bootstrap CSS -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+    integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC"
+    crossorigin="anonymous"
+  >
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"/>
+
+  <style>
+    body {
+      background: #f0f4f8;
+    }
+    .card {
+      background: #ffffff;
+      border: none;
+      border-radius: 15px;
+      box-shadow: 0 4px 25px rgba(0, 0, 0, 0.1);
+    }
+    .input-group-text {
+      background-color: #0d6efd;
+      color: #fff;
+      border: none;
+      border-top-left-radius: 10px;
+      border-bottom-left-radius: 10px;
+    }
+    .form-control {
+      border-top-right-radius: 10px;
+      border-bottom-right-radius: 10px;
+      border-left: none;
+    }
+    .form-label {
+      font-weight: 600;
+      color: #333;
+    }
+    .btn-success {
+      background-color: #198754;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 30px;
+      transition: background 0.3s;
+    }
+    .btn-success:hover {
+      background-color: #157347;
+    }
+    h2 {
+      font-weight: bold;
+      color: #0d6efd;
+    }
+    .container {
+      max-width: 650px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <%- include('header') %>
+
+  <div class="container mt-5 mb-5">
+    <div class="card p-4">
+      <h2 class="text-center mb-4">Add New User</h2>
+
+      <% if (message) { %>
+        <div class="alert alert-<%= message.type %> alert-dismissible fade show" role="alert">
+          <strong><%= message.message %></strong>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      <% } %>
+
+      <form method="POST" action="/add-user" enctype="multipart/form-data" id="userForm" novalidate>
+        <!-- Name -->
+        <div class="mb-3">
+          <label for="name" class="form-label">Full Name</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="fa fa-user"></i></span>
+            <input type="text" class="form-control" id="name" name="name" placeholder="John Doe" required>
+          </div>
+          <div id="error-name" class="text-danger small"></div>
+        </div>
+
+        <!-- Email -->
+        <div class="mb-3">
+          <label for="email" class="form-label">Email Address</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="fa fa-envelope"></i></span>
+            <input type="email" class="form-control" id="email" name="email" placeholder="example@example.com" required>
+          </div>
+          <div id="error-email" class="text-danger small"></div>
+        </div>
+
+        <!-- Phone -->
+        <div class="mb-3">
+          <label for="phone" class="form-label">Phone Number</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="fa fa-phone"></i></span>
+            <input type="tel" class="form-control" id="phone" name="phone" placeholder="9876543210" required>
+          </div>
+          <div id="error-phone" class="text-danger small"></div>
+        </div>
+
+        <!-- Image -->
+        <div class="mb-4">
+          <label for="image" class="form-label">Upload Image</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="fa fa-image"></i></span>
+            <input type="file" class="form-control" id="image" name="image" accept="image/*">
+          </div>
+          <div id="error-image" class="text-danger small"></div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="text-center">
+          <button type="submit" class="btn btn-success">
+            <i class="fa fa-user-plus me-2"></i>Add New User
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <%- include('footer') %>
+
+  <!-- Scripts -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Auto-close alert -->
+  <script>
+    setTimeout(() => {
+      const alertEl = document.querySelector('.alert');
+      if (alertEl) {
+        const bsAlert = new bootstrap.Alert(alertEl);
+        bsAlert.close();
+      }
+    }, 3000);
+  </script>
+
+  <!-- Inline Validation -->
+  <script>
+    document.getElementById("userForm").addEventListener("submit", function (e) {
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const image = document.getElementById("image").value.trim();
+
+      const nameRegex = /^[a-zA-Z\s]+$/;
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      const phoneRegex = /^[0-9]{10}$/;
+
+      // Clear previous errors
+      document.getElementById("error-name").textContent = "";
+      document.getElementById("error-email").textContent = "";
+      document.getElementById("error-phone").textContent = "";
+      document.getElementById("error-image").textContent = "";
+
+      let hasError = false;
+
+      if (!nameRegex.test(name)) {
+        document.getElementById("error-name").textContent = "Enter a valid name (letters and spaces only).";
+        hasError = true;
+      }
+
+      if (!emailRegex.test(email)) {
+        document.getElementById("error-email").textContent = "Enter a valid email address.";
+        hasError = true;
+      }
+
+      if (!phoneRegex.test(phone.replace(/\D/g, ""))) {
+        document.getElementById("error-phone").textContent = "Enter a valid 10-digit phone number.";
+        hasError = true;
+      }
+
+      if (image && !/\.(jpg|jpeg|png|gif)$/i.test(image)) {
+        document.getElementById("error-image").textContent = "Only image files (jpg, jpeg, png, gif) are allowed.";
+        hasError = true;
+      }
+
+      if (hasError) {
+        e.preventDefault(); // stop submission
+      }
+    });
+  </script>
+</body>
+</html>
